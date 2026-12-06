@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Grand Talco Auto — Sandbox 3D</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="app">
+    <div class="topbar">
+      <div>
+        <p class="eyebrow">ENVIRONNEMENT DE TEST ISOLÉ</p>
+        <h1>GRAND TALCO AUTO <span>— SANDBOX</span></h1>
+      </div>
+      <div class="status"><i></i> SCÈNE DE TEST</div>
+    </div>
+
+    <section class="viewport" aria-label="Scène 3D interactive">
+      <canvas id="scene"></canvas>
+      <div class="help">
+        <b>Commandes</b>
+        <span>Glisser : tourner la caméra</span>
+        <span>Molette / pincement : zoomer</span>
+        <span>Clic droit / deux doigts : déplacer</span>
+      </div>
+      <div id="loading">Chargement de la scène 3D…</div>
+    </section>
+
+    <footer>
+      <span>Maison moderne + voiture sportive</span>
+      <span>Prototype autonome · Aucun fichier du jeu principal modifié</span>
+    </footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
