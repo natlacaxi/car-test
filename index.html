@@ -1,46 +1,135 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>Grand Talco Auto — Sandbox 3D</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-      }
-    }
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Grand Talco Auto — Visual Sandbox</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bb8c7;font-family:Arial,Helvetica,sans-serif}
+#scene{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;left:16px;top:14px;color:#fff;z-index:2;pointer-events:none;text-shadow:0 2px 8px #000}
+#hud .brand{font-size:12px;letter-spacing:3px;font-weight:700;opacity:.85}
+#hud h1{font-size:clamp(20px,4vw,34px);margin:5px 0 3px;letter-spacing:1px}
+#hud p{font-size:12px;margin:0;color:#e5edf1}
+#panel{position:fixed;right:14px;top:14px;z-index:3;background:#101820c9;color:#fff;padding:11px 13px;border:1px solid #ffffff30;border-radius:12px;font-size:12px;backdrop-filter:blur(8px)}
+#panel button{background:#d9e7ed;color:#14212a;border:0;border-radius:8px;padding:8px 10px;font-weight:700;margin:3px 2px;cursor:pointer}
+#help{position:fixed;left:16px;bottom:15px;z-index:2;color:#fff;background:#101820b8;border:1px solid #ffffff30;border-radius:10px;padding:9px 12px;font-size:11px;line-height:1.5;max-width:290px}
+#status{position:fixed;inset:auto 12px 12px auto;color:#fff;background:#18242bd9;padding:7px 10px;border-radius:8px;font-size:11px;z-index:5}
+#error{display:none;position:fixed;inset:15px;background:#1b2228;color:white;padding:22px;border-radius:14px;z-index:10;overflow:auto}
+@media(max-width:600px){#panel{top:auto;bottom:95px;right:12px}#help{max-width:220px;font-size:10px}#hud{left:12px;top:10px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
 </head>
 <body>
-  <main id="app">
-    <div class="topbar">
-      <div>
-        <p class="eyebrow">ENVIRONNEMENT DE TEST ISOLÉ</p>
-        <h1>GRAND TALCO AUTO <span>— SANDBOX</span></h1>
-      </div>
-      <div class="status"><i></i> SCÈNE DE TEST</div>
-    </div>
-
-    <section class="viewport" aria-label="Scène 3D interactive">
-      <canvas id="scene"></canvas>
-      <div class="help">
-        <b>Commandes</b>
-        <span>Glisser : tourner la caméra</span>
-        <span>Molette / pincement : zoomer</span>
-        <span>Clic droit / deux doigts : déplacer</span>
-      </div>
-      <div id="loading">Chargement de la scène 3D…</div>
-    </section>
-
-    <footer>
-      <span>Maison moderne + voiture sportive</span>
-      <span>Prototype autonome · Aucun fichier du jeu principal modifié</span>
-    </footer>
-  </main>
-  <script type="module" src="./src/main.js"></script>
-</body>
-</html>
+<div id="scene"></div>
+<div id="hud"><div class="brand">TALCO STUDIOS PRESENTS</div><h1>GRAND TALCO AUTO</h1><p>VISUAL SANDBOX · BUILD 01</p></div>
+<div id="panel"><div style="font-weight:700;margin-bottom:5px">CAMÉRA</div><button id="orbit">Vue libre</button><button id="reset">Réinitialiser</button></div>
+<div id="help">🖱️ Glisser : tourner la caméra<br>🤏 Pincer / molette : zoomer<br>☀️ Prototype graphique — scène 3D interactive</div>
+<div id="status">Initialisation 3D…</div>
+<div id="error"><h2>Impossible de charger la scène 3D</h2><p id="errtext"></p><p>Vérifie la connexion Internet, puis recharge la page. Le navigateur doit autoriser WebGL et les modules JavaScript.</p></div>
+<script type="module">
+const status=document.querySelector('#status');
+try{
+ const THREE=await import('three');
+ const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+ const scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x9db9c9);
+ scene.fog=new THREE.Fog(0x9db9c9,48,150);
+ const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,300);
+ camera.position.set(24,18,29);
+ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+ document.querySelector('#scene').appendChild(renderer.domElement);
+ const controls=new OrbitControls(camera,renderer.domElement);
+ controls.target.set(0,2,0);controls.enableDamping=true;controls.dampingFactor=.06;
+ controls.maxPolarAngle=Math.PI*.48;controls.minDistance=9;controls.maxDistance=75;
+ scene.add(new THREE.HemisphereLight(0xdceeff,0x59604d,2.0));
+ const sun=new THREE.DirectionalLight(0xffe0b5,3.2);sun.position.set(-25,38,18);sun.castShadow=true;
+ sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;sun.shadow.bias=-.00015;scene.add(sun);
+ const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ const ground=mat(0x6d8066),asphalt=mat(0x343b40),concrete=mat(0xb9b8ad),white=mat(0xf0eee4),dark=mat(0x20272b),glass=new THREE.MeshPhysicalMaterial({color:0x78a9b9,metalness:.25,roughness:.12,transparent:true,opacity:.58});
+ function box(w,h,d,x,y,z,material,cast=true,receive=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=receive;scene.add(o);return o}
+ function cyl(rt,rb,h,x,y,z,material,seg=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),material);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
+ // terrain, road and driveway
+ box(180,.5,180,0,-.5,0,ground,false);
+ box(180,.12,12,0,.02,15,asphalt,false);
+ for(let x=-82;x<85;x+=9)box(4,.025,.18,x,.09,15,white,false,false);
+ box(13,.16,9,0,.08,7,concrete,false);
+ // house: modern two-storey villa
+ const wall=mat(0xe4dfd1),wall2=mat(0xb9b3a7),roof=mat(0x343b40),wood=mat(0x76513a),frame=mat(0x26343b,.35,.4);
+ box(13,5.5,9,0,3.0,-3,wall);
+ box(13,.28,9,0,5.8,-3,roof);
+ box(13,3.3,9,0,7.55,-3,wall2);
+ // flat roof and parapet
+ box(13.5,.35,9.5,0,9.35,-3,roof);
+ box(13.5,.65,.25,0,9.65,-7.7,wall2);box(13.5,.65,.25,0,9.65,1.7,wall2);
+ // facade glazing and frames
+ box(5.3,2.7,.12,-3.3,3.15,1.56,glass,false);
+ box(2.4,2.7,.14,3.4,3.15,1.56,wood);
+ box(.16,2.8,.18,-.65,3.15,1.62,frame,false);box(.16,2.8,.18,-5.95,3.15,1.62,frame,false);
+ box(5.3,.14,.18,-3.3,4.55,1.65,frame,false);
+ // upper windows
+ box(4.0,1.8,.12,-3.2,7.5,1.57,glass,false);
+ box(3.0,1.8,.12,3.0,7.5,1.57,glass,false);
+ box(.14,2,.16,-1.2,7.5,1.65,frame,false);box(.14,2,.16,1.5,7.5,1.65,frame,false);
+ // side windows
+ box(.12,1.8,3.2,6.56,7.5,-3,glass,false);
+ // balcony
+ box(4.7,.16,1.2,2.9,6.35,2.05,concrete);
+ for(let x=1;x<5.1;x+=.7)box(.055,.75,.055,x,6.8,2.55,frame,false);
+ box(4.5,.08,.08,2.9,7.18,2.55,frame,false);
+ // entry steps, door
+ box(2.8,.25,1.3,3.4,.22,2.0,concrete);box(2.3,.25,.8,3.4,.43,1.7,concrete);
+ box(1.15,2.5,.16,3.4,1.45,1.63,wood);cyl(.07,.07,.08,3.8,1.45,1.75,mat(0xd5b56d),12);
+ // garage
+ box(4.2,2.7,.14,-3.7,1.55,1.64,dark,false);
+ for(let y=.45;y<2.8;y+=.42)box(4.05,.055,.06,-3.7,y,1.75,mat(0x69757a),false);
+ // car body with shaped silhouette
+ const carPaint=new THREE.MeshStandardMaterial({color:0x101c28,metalness:.78,roughness:.22});
+ const carX=-1,carZ=9;
+ box(5.5,.72,2.35,carX,.92,carZ,carPaint);
+ box(3.05,1.0,1.95,carX+.05,1.62,carZ,carPaint);
+ // windshield and windows
+ const win=new THREE.MeshPhysicalMaterial({color:0x182b35,metalness:.35,roughness:.1,transparent:true,opacity:.88});
+ const windshield=box(1.28,.78,1.84,carX+.82,1.72,carZ,win,false);windshield.rotation.z=-.22;
+ box(1.35,.72,1.84,carX-.75,1.72,carZ,win,false);
+ box(.08,.75,2.02,carX+.02,1.7,carZ,frame,false);
+ // wheels
+ const rubber=mat(0x111315,.96),rim=mat(0x9ba5a9,.28,.8);
+ for(const x of [carX-1.75,carX+1.75])for(const z of [carZ-1.18,carZ+1.18]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.28,24),rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(x,.62,z);wheel.castShadow=true;scene.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.3,20),rim);hub.rotation.x=Math.PI/2;hub.position.set(x,.62,z);scene.add(hub);
+ }
+ // lights and bumpers
+ box(1.0,.22,.06,carX+2.78,1.0,carZ,mat(0xe9f0e9),false);box(1.0,.22,.06,carX-2.78,1.0,carZ,mat(0xd9362d),false);
+ box(.18,.28,2.4,carX+2.78,.65,carZ,dark);box(.18,.28,2.4,carX-2.78,.65,carZ,dark);
+ // garden planters and trees
+ const bark=mat(0x59402d),leaf=mat(0x315b43),leaf2=mat(0x47724d);
+ function tree(x,z,s=1){cyl(.22*s,.32*s,2.4*s,x,1.2*s,z,bark,10);for(let i=0;i<3;i++){const t=new THREE.Mesh(new THREE.IcosahedronGeometry((1.05-i*.12)*s,1),i%2?leaf:leaf2);t.position.set(x+(i-1)*.25*s,2.6*s+i*.48*s,z);t.castShadow=true;scene.add(t)}}
+ for(const [x,z,s] of [[-12,-8,1.2],[12,-9,1.3],[-13,8,1],[13,7,1.2],[-20,18,1.5],[21,17,1.4]])tree(x,z,s);
+ // shrubs / garden beds
+ for(const x of [-7,-5,6,8]){box(1.5,.45,1.1,x,.25,3.5,mat(0x385d3e));}
+ // streetlights
+ const pole=mat(0x333b40,.45,.65),lamp=mat(0xffe5ad,.25);
+ for(const x of [-17,17]){cyl(.09,.13,7,x,3.5,13,pole,12);box(1.4,.12,.18,x+.55,7,13,pole);box(.7,.12,.35,x+1.1,6.92,13,lamp);}
+ // distant buildings for skyline
+ const bld=[[-34,10,14,18],[-25,15,10,24],[31,8,13,16],[42,12,11,23],[-42,8,12,15],[50,7,14,13]];
+ for(const [x,w,d,h] of bld){box(w,h,d,x,h/2,-34,mat(0x89969a),false);for(let yy=3;yy<h-1;yy+=3)for(let xx=-w/2+1;xx<w/2-1;xx+=2.6)box(.9,1.3,.035,x+xx,yy,-34+d/2+.03,mat(0x536e7b),false);}
+ // decorative sidewalk and curb
+ box(180,.22,1.2,0,.05,8.3,concrete,false);box(180,.22,1.2,0,.05,21.7,concrete,false);
+ // cloud-like distant hills
+ for(let i=0;i<12;i++){const h=new THREE.Mesh(new THREE.SphereGeometry(10+Math.random()*7,12,8),mat(0x788f91));h.position.set(-85+i*16,2,-80-Math.random()*12);h.scale.y=.35;scene.add(h)}
+ document.querySelector('#orbit').onclick=()=>{controls.autoRotate=!controls.autoRotate;controls.autoRotateSpeed=.65;document.querySelector('#orbit').textContent=controls.autoRotate?'Pause caméra':'Vue libre'};
+ document.querySelector('#reset').onclick=()=>{camera.position.set(24,18,29);controls.target.set(0,2,0);controls.update()};
+ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+ status.textContent='Scène chargée · 3D interactive';
+ function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+}catch(e){console.error(e);document.querySelector('#error').style.display='block';document.querySelector('#errtext').textContent=String(e);status.textContent='Erreur de chargement';}
+</script>
+</body></html>
